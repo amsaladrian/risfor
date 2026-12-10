@@ -1,0 +1,9 @@
+Perbandingan,Kategori,Model_1,Model_2,n11_Both_Correct,n10_M1_Only,n01_M2_Only,n00_Both_Wrong,Method,Statistic,p_value_raw,p_value_holm,Signifikan_0.05
+GB-A (Tanpa SMOTE) vs Baseline (Dummy),Model vs Baseline,GB-A (Tanpa SMOTE),Baseline (Dummy),13811,1131,47,11,Chi2_Continuity,995.6612903225806,1.575241109069613e-218,1.2601928872556904e-217,Ya
+MLP-A (Tanpa SMOTE) vs Baseline (Dummy),Model vs Baseline,MLP-A (Tanpa SMOTE),Baseline (Dummy),13737,1069,121,73,Chi2_Continuity,753.6210084033613,6.547364019858376e-166,3.9284184119150255e-165,Ya
+GB-B (Dengan SMOTE) vs Baseline (Dummy),Model vs Baseline,GB-B (Dengan SMOTE),Baseline (Dummy),13799,1120,59,22,Chi2_Continuity,953.0110262934691,2.939149142642066e-209,2.0574043998494462e-208,Ya
+MLP-B (Dengan SMOTE) vs Baseline (Dummy),Model vs Baseline,MLP-B (Dengan SMOTE),Baseline (Dummy),13718,1095,140,47,Chi2_Continuity,736.936032388664,2.779787745247487e-162,1.3898938726237436e-161,Ya
+GB-B (Dengan SMOTE) vs GB-A (Tanpa SMOTE),Efek SMOTE (GB),GB-B (Dengan SMOTE),GB-A (Tanpa SMOTE),14905,14,37,44,Chi2_Continuity,9.490196078431373,0.0020657274310062934,0.004131454862012587,Ya
+MLP-B (Dengan SMOTE) vs MLP-A (Tanpa SMOTE),Efek SMOTE (MLP),MLP-B (Dengan SMOTE),MLP-A (Tanpa SMOTE),14747,66,59,128,Chi2_Continuity,0.288,0.5915050369949164,0.5915050369949164,Tidak
+GB-A (Tanpa SMOTE) vs MLP-A (Tanpa SMOTE),GB vs MLP (Skenario A),GB-A (Tanpa SMOTE),MLP-A (Tanpa SMOTE),14792,150,14,44,Chi2_Continuity,111.1280487804878,5.546962432259061e-26,2.2187849729036244e-25,Ya
+GB-B (Dengan SMOTE) vs MLP-B (Dengan SMOTE),GB vs MLP (Skenario B),GB-B (Dengan SMOTE),MLP-B (Dengan SMOTE),14786,133,27,54,Chi2_Continuity,68.90625,1.0325706971318954e-16,3.097712091395686e-16,Ya

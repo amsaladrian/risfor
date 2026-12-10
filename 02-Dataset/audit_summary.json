@@ -1,0 +1,66 @@
+{
+  "source": "Kaggle developerghost/water-potability (Watera.csv)",
+  "n_rows": 100000,
+  "n_features": 9,
+  "n_duplicates": 0,
+  "total_missing_cells": 7916,
+  "missing_counts": {
+    "ph": 3121,
+    "hardness": 0,
+    "tds": 2384,
+    "chlorine": 0,
+    "sulfate": 813,
+    "conductivity": 1598,
+    "organic_carbon": 0,
+    "trihalomethanes": 0,
+    "turbidity": 0,
+    "potability": 0
+  },
+  "missing_pct": {
+    "ph": 3.121,
+    "hardness": 0.0,
+    "tds": 2.384,
+    "chlorine": 0.0,
+    "sulfate": 0.813,
+    "conductivity": 1.598,
+    "organic_carbon": 0.0,
+    "trihalomethanes": 0.0,
+    "turbidity": 0.0,
+    "potability": 0.0
+  },
+  "class_counts": {
+    "0": 92384,
+    "1": 7616
+  },
+  "class_ratio_pct": {
+    "0": 92.384,
+    "1": 7.616
+  },
+  "imbalance_ratio": 12.1303,
+  "splits": {
+    "train": {
+      "total": 70000,
+      "class_0": 64669,
+      "class_1": 5331,
+      "potable_pct": 7.6157
+    },
+    "val": {
+      "total": 15000,
+      "class_0": 13857,
+      "class_1": 1143,
+      "potable_pct": 7.62
+    },
+    "test": {
+      "total": 15000,
+      "class_0": 13858,
+      "class_1": 1142,
+      "potable_pct": 7.6133
+    },
+    "train_smote": {
+      "total": 129338,
+      "class_0": 64669,
+      "class_1": 64669,
+      "potable_pct": 50.0
+    }
+  }
+}

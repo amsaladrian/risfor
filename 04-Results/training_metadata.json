@@ -1,0 +1,36 @@
+{
+  "best_model": "GB-A (Tanpa SMOTE)",
+  "train_meta": {
+    "Baseline (Dummy)": {
+      "train_time_sec": 0.002,
+      "n_iter": null
+    },
+    "GB-A (Tanpa SMOTE)": {
+      "train_time_sec": 0.514,
+      "n_iter": 141
+    },
+    "MLP-A (Tanpa SMOTE)": {
+      "train_time_sec": 42.71,
+      "n_iter": 102
+    },
+    "GB-B (Dengan SMOTE)": {
+      "train_time_sec": 2.528,
+      "n_iter": 293
+    },
+    "MLP-B (Dengan SMOTE)": {
+      "train_time_sec": 57.747,
+      "n_iter": 68
+    }
+  },
+  "imputer_medians": {
+    "ph": 7.24,
+    "hardness": 271.31,
+    "tds": 270.22,
+    "chlorine": 2.4,
+    "sulfate": 236.63,
+    "conductivity": 1441.925,
+    "organic_carbon": 7.31,
+    "trihalomethanes": 68.12,
+    "turbidity": 2.67
+  }
+}

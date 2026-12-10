@@ -1,0 +1,193 @@
+\documentclass[conference]{IEEEtran}
+\IEEEoverridecommandlockouts
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{cite}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{textcomp}
+\usepackage{xcolor}
+\usepackage{hyperref}
+
+\begin{document}
+
+\title{Klasifikasi Kelayakan Kualitas Air Minum Menggunakan Perbandingan Gradient Boosting dan Multi-Layer Perceptron dengan Uji Signifikansi McNemar}
+
+\author{\IEEEauthorblockN{Amsal Adrian Ginting}
+\IEEEauthorblockA{\textit{Program Studi Informatika, Fakultas Ilmu Komputer} \\
+\textit{Universitas Pembangunan Nasional ``Veteran'' Jawa Timur}\\
+Surabaya, Indonesia \\
+23081010151@student.upnjatim.ac.id}
+}
+
+\maketitle
+
+\begin{abstract}
+\textbf{\textit{Abstrak}---}Penilaian kelayakan kualitas air minum berbasis parameter fisik-kimia secara otomatis menggunakan \textit{machine learning} merupakan solusi strategis untuk mendukung pemantauan air sesuai pedoman \textit{World Health Organization} (WHO). Meskipun demikian, sebagian besar penelitian terdahulu bertumpu pada dataset kecil (3.276 baris), belum melakukan uji ablasi terkontrol atas \textit{Synthetic Minority Over-sampling Technique} (SMOTE), dan jarang menyertakan uji signifikansi statistik formal. Penelitian ini membandingkan \textit{Histogram-based Gradient Boosting} (\texttt{HistGradientBoostingClassifier}) dan \textit{Multi-Layer Perceptron} (\texttt{MLPClassifier}) dalam rancangan eksperimen $2 \times 2$ (Skenario A tanpa SMOTE dan Skenario B dengan SMOTE pada data latih) beserta \textit{baseline} \texttt{DummyClassifier} pada dataset publik berskala besar sebanyak 100.000 observasi dengan 9 parameter fisik-kimia dan rasio ketimpangan kelas 12,13 : 1 (92,38\% tidak layak minum; 7,62\% layak minum). Seluruh pra-pemrosesan (\textit{median imputation}, \textit{standard scaling}, dan SMOTE) di-\textit{fit} hanya pada data latih (\textit{stratified split} 70\%/15\%/15\%) untuk mencegah \textit{data leakage}. Pada data uji ($n = 15.000$), \textbf{GB-A (Tanpa SMOTE)} mencapai kinerja terbaik dengan \textit{Accuracy} 99,61\%, \textit{Precision} 96,01\%, \textit{Recall} 99,04\%, \textit{F1-Score} 0,9750, dan \textit{ROC-AUC} 0,9998 dalam 0,51 detik---mengungguli GB-B (\textit{F1} 0,9651), MLP-B (\textit{F1} 0,9213), MLP-A (\textit{F1} 0,9168), dan \textit{baseline} (\textit{F1} 0,0000). Uji McNemar berkoreksi \textit{Holm--Bonferroni} ($\alpha = 0,05$) mengonfirmasi keunggulan signifikan \textit{Gradient Boosting} atas MLP pada kedua skenario ($p_{\text{Holm}} < 10^{-15}$) serta efek interaksi asimetris SMOTE: menurunkan performa GB secara signifikan ($p_{\text{Holm}} = 0,0041$), namun meningkatkan \textit{Recall} (+2,27\%) dan \textit{F1-Score} (+0,0045) pada MLP ($p_{\text{Holm}} = 0,5915$). \textit{Permutation Feature Importance} mengidentifikasi konduktivitas listrik ($\Delta\text{F1} = 0,3781$), TDS ($\Delta\text{F1} = 0,3153$), dan trihalometana ($\Delta\text{F1} = 0,2759$) sebagai parameter paling dominan.
+
+\vspace{4pt}
+\textbf{\textit{Abstract}---}Automated drinking water potability classification from physicochemical parameters using machine learning offers a scalable decision-support tool aligned with WHO guidelines. However, prior studies predominantly rely on small datasets (3,276 samples), lack controlled SMOTE ablation, and rarely employ formal statistical significance testing. This study compares Histogram-based Gradient Boosting and Multi-Layer Perceptron under a $2 \times 2$ design (without vs. with SMOTE on the training set) benchmarked against a \texttt{DummyClassifier} baseline on 100,000 public water samples with 9 physicochemical features and a 12.13:1 class imbalance. Strict anti-leakage preprocessing (median imputation, standard scaling, and SMOTE fitted strictly on the 70\% training set) is enforced. On the held-out test set ($n = 15{,}000$), \textbf{GB-A (without SMOTE)} achieves the best performance (99.61\% Accuracy, 96.01\% Precision, 99.04\% Recall, 0.9750 F1-Score, 0.9998 ROC-AUC) in 0.51 s. Holm--Bonferroni-adjusted McNemar tests ($\alpha = 0.05$) confirm Gradient Boosting significantly outperforms MLP across both scenarios ($p_{\text{Holm}} < 10^{-15}$), while revealing an asymmetric SMOTE interaction: significantly degrading Gradient Boosting ($p_{\text{Holm}} = 0.0041$) yet improving MLP Recall (+2.27\%) and F1-Score (+0.0045) with a non-significant net accuracy difference ($p_{\text{Holm}} = 0.5915$). Permutation Feature Importance highlights electrical conductivity, TDS, and trihalomethanes as the top predictors.
+\end{abstract}
+
+\begin{IEEEkeywords}
+kualitas air minum, kelayakan air, Gradient Boosting, Multi-Layer Perceptron, SMOTE, uji McNemar, Permutation Feature Importance.
+\end{IEEEkeywords}
+
+\section{Pendahuluan}
+Akses terhadap air minum yang aman merupakan determinan utama kesehatan masyarakat. \textit{World Health Organization} (WHO) menetapkan pedoman nilai ambang batas parameter fisik-kimia air minum---meliputi derajat keasaman (pH), kesadahan, total padatan terlarut (\textit{Total Dissolved Solids} / TDS), klorin, sulfat, konduktivitas listrik, karbon organik total, trihalometana (THM), dan kekeruhan---untuk mencegah risiko kesehatan akut maupun kronis \cite{b1}. Pengujian laboratorium konvensional membutuhkan waktu dan biaya tinggi sehingga pendekatan \textit{machine learning} menjadi solusi strategis untuk otomatisasi klasifikasi kelayakan air \cite{b12}, \cite{b13}.
+
+Tinjauan literatur menyingkap tiga celah penelitian utama: (1) mayoritas studi masih menggunakan dataset kecil berjumlah 3.276 sampel \cite{b11}, \cite{b17}; (2) \textit{Synthetic Minority Over-sampling Technique} (SMOTE) \cite{b2} sering diterapkan tanpa uji ablasi terkontrol pada data berskala besar, padahal SMOTE tidak selalu menguntungkan pengklasifikasi kuat \cite{b18}; dan (3) perbandingan model umumnya berhenti pada metrik deskriptif tanpa uji signifikansi statistik berpasangan seperti uji McNemar \cite{b4}--\cite{b6}.
+
+Kontribusi utama penelitian ini adalah: (1) evaluasi komparatif terkontrol berskala besar ($N = 100.000$) antara \textit{Gradient Boosting} dan \textit{Multi-Layer Perceptron} (MLP) dalam desain $2 \times 2$ bebas \textit{data leakage}; (2) validasi statistik formal menggunakan delapan uji McNemar dengan koreksi \textit{Holm--Bonferroni} ($\alpha = 0,05$); serta (3) analisis \textit{Permutation Feature Importance} \cite{b9}, \cite{b10} yang dikaitkan langsung dengan standar kimia air WHO.
+
+\section{Kajian Literatur}
+\subsection{Klasifikasi Kualitas Air Minum}
+Ahmed dkk. \cite{b12} menunjukkan bahwa \textit{Gradient Boosting} dan MLP kompetitif dalam klasifikasi kualitas air. Pada skala 33.612 sampel air permukaan, Chen dkk. \cite{b14} melaporkan stabilitas unggul model berbasis pohon. Patel dkk. \cite{b11}, Karthick dkk. \cite{b16}, serta Stepanova dkk. \cite{b17} menerapkan SMOTE pada dataset kualitas air berukuran 3.276--8.000 baris dan melaporkan peningkatan \textit{recall} kelas minoritas, namun belum menyertakan desain ablasi $2 \times 2$ pada dataset $\ge 10.000$ baris maupun uji signifikansi McNemar.
+
+\subsection{Gradient Boosting, MLP, dan SMOTE}
+\textit{Gradient Boosting} \cite{b3} membangun ansambel pohon keputusan secara sekuensial untuk meminimalkan gradien negatif fungsi kerugian. Grinsztajn dkk. \cite{b15} membuktikan bahwa bias induktif \textit{axis-aligned} pada model berbasis pohon unggul pada data tabular berbatas tegas. Sebaliknya, MLP \cite{b7} dengan aktivasi ReLU dan optimizer Adam \cite{b8} mempelajari batas keputusan halus yang sensitif terhadap skala fitur. SMOTE \cite{b2} membentuk sampel sintetis kelas minoritas melalui interpolasi linear antar $k$-tetangga terdekat, tetapi Elor dan Averbuch-Elor \cite{b18} memperingatkan bahwa SMOTE dapat menurunkan performa pengklasifikasi kuat pada data besar akibat derau batas keputusan.
+
+\section{Metodologi}
+\subsection{Desain Eksperimen dan Dataset}
+Penelitian menerapkan desain eksperimen faktorial $2 \times 2$ ditambah \textit{baseline} \texttt{DummyClassifier(strategy='most\_frequent')}: \texttt{HistGradientBoostingClassifier} dan \texttt{MLPClassifier} dievaluasi pada Skenario A (tanpa SMOTE) dan Skenario B (dengan SMOTE pada data latih). Alur penelitian disajikan pada Gambar~\ref{fig:workflow}.
+
+\begin{figure}[htbp]
+\centerline{\includegraphics[width=\columnwidth]{../04-Results/fig0_research_workflow.png}}
+\caption{Alur metodologi penelitian anti-\textit{data leakage} dengan desain eksperimen $2 \times 2$ dan uji signifikansi McNemar.}
+\label{fig:workflow}
+\end{figure}
+
+Dataset publik diambil dari Kaggle (\texttt{developerghost/water-potability}, \texttt{Watera.csv}) \cite{b20} berjumlah \textbf{100.000 observasi} dengan 9 fitur fisik-kimia (\texttt{ph}, \texttt{hardness}, \texttt{tds}, \texttt{chlorine}, \texttt{sulfate}, \texttt{conductivity}, \texttt{organic\_carbon}, \texttt{trihalomethanes}, \texttt{turbidity}) dan target biner \texttt{potability}. Audit otomatis mencatat 0 duplikat, 7.916 sel kosong pada empat fitur (\texttt{ph}: 3.121; \texttt{tds}: 2.384; \texttt{conductivity}: 1.598; \texttt{sulfate}: 813), serta ketimpangan kelas 92,38\% tidak layak (92.384) vs. 7,62\% layak minum (7.616) dengan rasio \textbf{12,13 : 1}.
+
+\subsection{Pembagian Data dan Pra-pemrosesan Anti-Leakage}
+Dataset dibagi dengan \textit{Stratified Split} 70\%/15\%/15\% (\texttt{random\_state=42}) sesuai Tabel~\ref{tab:split}. Untuk mencegah \textit{data leakage}, \texttt{SimpleImputer(strategy='median')}, \texttt{StandardScaler()}, dan \texttt{SMOTE(random\_state=42)} \cite{b19}, \cite{b21} di-\textit{fit} hanya pada Train Set.
+
+\begin{table}[htbp]
+\caption{Pembagian Data Terstratifikasi (70\%/15\%/15\%) dan Efek SMOTE}
+\begin{center}
+\begin{tabular}{lrrrr}
+\toprule
+\textbf{Partisi Data} & \textbf{Total} & \textbf{Kelas 0} & \textbf{Kelas 1} & \textbf{\% Kelas 1} \\
+\midrule
+Train -- Skenario A (70\%) & 70.000 & 64.669 & 5.331 & 7,62\% \\
+Train -- Skenario B (+SMOTE) & 129.338 & 64.669 & 64.669 & 50,00\% \\
+Validation (15\%, Asli) & 15.000 & 13.857 & 1.143 & 7,62\% \\
+Test (15\%, Asli) & 15.000 & 13.858 & 1.142 & 7,61\% \\
+\bottomrule
+\end{tabular}
+\label{tab:split}
+\end{center}
+\end{table}
+
+\subsection{Konfigurasi Model dan Uji Statistik}
+\texttt{HistGradientBoostingClassifier} menggunakan \texttt{max\_iter=300}, \texttt{learning\_rate=0.05}, \texttt{max\_leaf\_nodes=31}, \texttt{min\_samples\_leaf=20}, \texttt{l2\_regularization=1.0}, dan \texttt{early\_stopping=True}. \texttt{MLPClassifier} menggunakan dua \textit{hidden layer} \texttt{(128, 64)}, aktivasi ReLU, optimizer Adam (\texttt{lr=1e-3}), \texttt{batch\_size=256}, dan \texttt{early\_stopping=True}. Evaluasi pada Test Set ($n = 15.000$) menggunakan \textit{Accuracy}, \textit{Precision}, \textit{Recall}, \textit{F1-Score}, dan \textit{ROC-AUC}. Uji McNemar \cite{b4} berkoreksi kontinuitas dihitung pada 8 pasangan model:
+\begin{equation}
+\chi^2 = \frac{(|n_{10} - n_{01}| - 1)^2}{n_{10} + n_{01}}
+\end{equation}
+dengan koreksi \textit{Holm--Bonferroni} \cite{b5} pada $\alpha = 0,05$.
+
+\section{Hasil dan Pembahasan}
+\subsection{Kinerja Model pada Data Uji}
+Tabel~\ref{tab:metrics} merangkum kinerja aktual seluruh model pada Test Set ($n = 15.000$). \textit{Baseline} meraih \textit{Accuracy} 92,39\% namun \textit{F1-Score} 0,0000 karena tidak mendeteksi satu pun sampel air layak minum. \textbf{GB-A (Tanpa SMOTE)} mencatat kinerja tertinggi pada seluruh metrik (\textit{Accuracy} 99,61\%, \textit{Precision} 96,01\%, \textit{Recall} 99,04\%, \textit{F1-Score} 0,9750, \textit{ROC-AUC} 0,9998) dengan waktu latih hanya 0,514 detik---83 kali lebih cepat dari MLP-A (42,710 detik). Kurva ROC dan matriks kebingungan ditampilkan pada Gambar~\ref{fig:roc} dan Gambar~\ref{fig:cm}.
+
+\begin{table}[htbp]
+\caption{Kinerja Aktual Model pada Test Set ($n = 15.000$)}
+\begin{center}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lrrrrrr}
+\toprule
+\textbf{Model} & \textbf{Acc} & \textbf{Prec} & \textbf{Rec} & \textbf{F1} & \textbf{AUC} & \textbf{Waktu (s)} \\
+\midrule
+Baseline (Dummy) & 0,9239 & 0,0000 & 0,0000 & 0,0000 & 0,5000 & 0,002 \\
+\textbf{GB-A (Tanpa SMOTE)} & \textbf{0,9961} & \textbf{0,9601} & \textbf{0,9904} & \textbf{0,9750} & \textbf{0,9998} & \textbf{0,514} \\
+MLP-A (Tanpa SMOTE) & 0,9871 & 0,8983 & 0,9361 & 0,9168 & 0,9977 & 42,710 \\
+GB-B (Dengan SMOTE) & 0,9946 & 0,9500 & 0,9807 & 0,9651 & 0,9996 & 2,528 \\
+MLP-B (Dengan SMOTE) & 0,9875 & 0,8866 & 0,9588 & 0,9213 & 0,9978 & 57,747 \\
+\bottomrule
+\end{tabular}%
+}
+\label{tab:metrics}
+\end{center}
+\end{table}
+
+\begin{figure}[htbp]
+\centerline{\includegraphics[width=0.92\columnwidth]{../04-Results/fig2_roc_curves.png}}
+\caption{Perbandingan kurva ROC seluruh model pada Test Set ($n = 15.000$).}
+\label{fig:roc}
+\end{figure}
+
+\begin{figure}[htbp]
+\centerline{\includegraphics[width=\columnwidth]{../04-Results/fig4_confusion_matrices.png}}
+\caption{Matriks kebingungan empat model ML pada Test Set ($n = 15.000$).}
+\label{fig:cm}
+\end{figure}
+
+\subsection{Uji Signifikansi McNemar dan Dampak SMOTE}
+Tabel~\ref{tab:mcnemar} menampilkan hasil delapan uji McNemar setelah koreksi \textit{Holm--Bonferroni}. Seluruh model ML mengungguli \textit{baseline} secara sangat signifikan ($p_{\text{Holm}} < 10^{-160}$). \textit{Gradient Boosting} juga terbukti mengungguli MLP secara signifikan pada Skenario A ($\chi^2 = 111,13$, $p_{\text{Holm}} = 2,22 \times 10^{-25}$) maupun Skenario B ($\chi^2 = 68,91$, $p_{\text{Holm}} = 3,10 \times 10^{-16}$), konsisten dengan keunggulan bias induktif \textit{axis-aligned} pohon keputusan pada data tabular \cite{b15}.
+
+Menariknya, efek SMOTE bersifat asimetris: pada \textit{Gradient Boosting}, SMOTE menurunkan kinerja secara signifikan ($n_{10} = 14$ vs. $n_{01} = 37$, $\chi^2 = 9,49$, $p_{\text{Holm}} = 0,0041$), sejalan dengan \cite{b18} bahwa interpolasi linear SMOTE dapat menambah derau pada batas keputusan tegas saat data minoritas sudah berjumlah ribuan (5.331 baris latih). Sebaliknya, pada MLP, SMOTE menaikkan \textit{Recall} minoritas sebesar +2,27\% (93,61\% $\rightarrow$ 95,88%) dan \textit{F1-Score} (+0,0045) dengan sedikit penurunan \textit{Precision} (89,83\% $\rightarrow$ 88,66%), sehingga perbedaan kesalahan bersih pada uji McNemar tidak signifikan ($p_{\text{Holm}} = 0,5915$).
+
+\begin{table}[htbp]
+\caption{Hasil Uji McNemar dengan Koreksi Holm--Bonferroni ($m = 8, \alpha = 0,05$)}
+\begin{center}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lrrrrl}
+\toprule
+\textbf{Perbandingan} & $n_{10}$ & $n_{01}$ & $\chi^2$ & $p_{\text{Holm}}$ & \textbf{Sig.} \\
+\midrule
+GB-A vs. Baseline & 1.131 & 47 & 995,66 & $1,26 \times 10^{-217}$ & Ya \\
+MLP-A vs. Baseline & 1.069 & 121 & 753,62 & $3,93 \times 10^{-165}$ & Ya \\
+GB-B vs. Baseline & 1.120 & 59 & 953,01 & $2,06 \times 10^{-208}$ & Ya \\
+MLP-B vs. Baseline & 1.095 & 140 & 736,94 & $1,39 \times 10^{-161}$ & Ya \\
+GB-B vs. GB-A & 14 & 37 & 9,49 & 0,0041 & Ya \\
+MLP-B vs. MLP-A & 66 & 59 & 0,29 & 0,5915 & Tidak \\
+GB-A vs. MLP-A & 150 & 14 & 111,13 & $2,22 \times 10^{-25}$ & Ya \\
+GB-B vs. MLP-B & 133 & 27 & 68,91 & $3,10 \times 10^{-16}$ & Ya \\
+\bottomrule
+\end{tabular}%
+}
+\label{tab:mcnemar}
+\end{center}
+\end{table}
+
+\subsection{Permutation Feature Importance dan Standar WHO}
+Gambar~\ref{fig:fi} menunjukkan hasil \textit{Permutation Feature Importance} (15 ulangan) pada model terbaik GB-A. Tiga parameter paling dominan adalah \texttt{conductivity} ($\Delta\text{F1} = 0,3781 \pm 0,0094$; $\Delta\text{AUC} = 0,1994$), \texttt{tds} ($\Delta\text{F1} = 0,3153 \pm 0,0064$), dan \texttt{trihalomethanes} ($\Delta\text{F1} = 0,2759 \pm 0,0107$), diikuti \texttt{hardness} (0,2600), \texttt{organic\_carbon} (0,2362), \texttt{sulfate} (0,2173), \texttt{ph} (0,1539), \texttt{chlorine} (0,1471), dan \texttt{turbidity} (0,1396). Dominasi konduktivitas listrik dan TDS mencerminkan sensitivitas klasifikasi terhadap kadar ion serta garam mineral terlarut sesuai pedoman WHO ($\le 400\ \mu\text{S/cm}$ dan $\le 1.000$ mg/L), sedangkan posisi tinggi THM mengonfirmasi peran krusial produk samping disinfeksi ($\le 80\ \mu\text{g/L}$) dalam menentukan keamanan air minum \cite{b1}.
+
+\begin{figure}[htbp]
+\centerline{\includegraphics[width=\columnwidth]{../04-Results/fig3_feature_importance.png}}
+\caption{\textit{Permutation Feature Importance} (penurunan \textit{F1-Score}, 15 ulangan) pada model terbaik GB-A (Tanpa SMOTE).}
+\label{fig:fi}
+\end{figure}
+
+\section{Kesimpulan}
+Penelitian ini membuktikan bahwa \textit{Gradient Boosting} tanpa SMOTE (GB-A) memberikan kinerja terbaik (\textit{Accuracy} 99,61\%, \textit{F1-Score} 0,9750, \textit{ROC-AUC} 0,9998; waktu latih 0,514 detik) dalam klasifikasi kelayakan air minum berskala besar ($N = 100.000$) dan unggul secara signifikan atas MLP berdasarkan uji McNemar berkoreksi Holm ($p_{\text{Holm}} < 10^{-15}$). SMOTE menunjukkan efek asimetris: menurunkan kinerja GB secara signifikan ($p_{\text{Holm}} = 0,0041$), namun meningkatkan \textit{Recall} (+2,27\%) pada MLP. Konduktivitas listrik, TDS, dan trihalometana teridentifikasi sebagai parameter fisik-kimia paling krusial. Pengembangan lanjutan disarankan mengintegrasikan indikator mikrobiologis (*E. coli*), kalibrasi ambang probabilitas, serta validasi silang berulang pada aliran sensor IoT waktu nyata.
+
+\section*{Ucapan Terima Kasih}
+Penulis mengucapkan terima kasih kepada dosen pengampu mata kuliah Riset Informatika Program Studi Informatika, Fakultas Ilmu Komputer, Universitas Pembangunan Nasional ``Veteran'' Jawa Timur atas bimbingan selama pelaksanaan penelitian ini.
+
+\begin{thebibliography}{00}
+\bibitem{b1} World Health Organization, \textit{Guidelines for Drinking-Water Quality: Fourth Edition Incorporating the First and Second Addenda}. Geneva, Switzerland: WHO, 2022.
+\bibitem{b2} N. V. Chawla, K. W. Bowyer, L. O. Hall, and W. P. Kegelmeyer, ``SMOTE: Synthetic minority over-sampling technique,'' \textit{J. Artif. Intell. Res.}, vol. 16, pp. 321--357, 2002, doi: 10.1613/jair.953.
+\bibitem{b3} J. H. Friedman, ``Greedy function approximation: A gradient boosting machine,'' \textit{Ann. Stat.}, vol. 29, no. 5, pp. 1189--1232, 2001, doi: 10.1214/aos/1013203451.
+\bibitem{b4} Q. McNemar, ``Note on the sampling error of the difference between correlated proportions or percentages,'' \textit{Psychometrika}, vol. 12, no. 2, pp. 153--157, 1947, doi: 10.1007/BF02295996.
+\bibitem{b5} S. Holm, ``A simple sequentially rejective multiple test procedure,'' \textit{Scand. J. Stat.}, vol. 6, no. 2, pp. 65--70, 1979.
+\bibitem{b6} T. G. Dietterich, ``Approximate statistical tests for comparing supervised classification learning algorithms,'' \textit{Neural Comput.}, vol. 10, no. 7, pp. 1895--1923, 1998, doi: 10.1162/089976698300017197.
+\bibitem{b7} I. Goodfellow, Y. Bengio, and A. Courville, \textit{Deep Learning}. Cambridge, MA, USA: MIT Press, 2016.
+\bibitem{b8} D. P. Kingma and J. Ba, ``Adam: A method for stochastic optimization,'' in \textit{Proc. 3rd Int. Conf. Learn. Represent. (ICLR)}, San Diego, CA, USA, 2015.
+\bibitem{b9} L. Breiman, ``Random forests,'' \textit{Mach. Learn.}, vol. 45, no. 1, pp. 5--32, 2001, doi: 10.1023/A:1010933404324.
+\bibitem{b10} A. Fisher, C. Rudin, and F. Dominici, ``All models are wrong, but many are useful: Learning a variable's importance by studying an entire class of prediction models simultaneously,'' \textit{J. Mach. Learn. Res.}, vol. 20, no. 177, pp. 1--81, 2019.
+\bibitem{b11} J. Patel \textit{et al.}, ``A machine learning-based water potability prediction model by using synthetic minority oversampling technique and explainable AI,'' \textit{Comput. Intell. Neurosci.}, vol. 2022, Art. no. 9283293, 2022, doi: 10.1155/2022/9283293.
+\bibitem{b12} U. Ahmed, R. Mumtaz, H. Anwar, A. A. Shah, R. Irfan, and J. Garc\'ia-Nieto, ``Efficient water quality prediction using supervised machine learning,'' \textit{Water}, vol. 11, no. 11, Art. no. 2210, 2019, doi: 10.3390/w11112210.
+\bibitem{b13} M. Zhu \textit{et al.}, ``A review of the application of machine learning in water quality evaluation,'' \textit{Eco-Environ. Health}, vol. 1, no. 2, pp. 107--116, 2022, doi: 10.1016/j.eehl.2022.06.001.
+\bibitem{b14} K. Chen \textit{et al.}, ``Comparative analysis of surface water quality prediction performance and identification of key water parameters using different machine learning models based on big data,'' \textit{Water Res.}, vol. 171, Art. no. 115454, 2020, doi: 10.1016/j.watres.2019.115454.
+\bibitem{b15} L. Grinsztajn, E. Oyallon, and G. Varoquaux, ``Why do tree-based models still outperform deep learning on typical tabular data?'' in \textit{Adv. Neural Inf. Process. Syst. (NeurIPS)}, vol. 35, 2022, pp. 507--520.
+\bibitem{b16} K. Karthick, S. Krishnan, and R. Manikandan, ``Water quality prediction: A data-driven approach exploiting advanced machine learning algorithms with data augmentation,'' \textit{J. Water Clim. Change}, vol. 15, no. 2, pp. 431--452, 2024, doi: 10.2166/wcc.2023.403.
+\bibitem{b17} E. Stepanova, V. Orlov, V. Kukartsev, I. Pinchuk, and E. Suprun, ``Machine learning approaches for water potability prediction: Addressing class imbalance with SMOTE,'' \textit{BIO Web Conf.}, vol. 116, Art. no. 03024, 2024, doi: 10.1051/bioconf/202411603024.
+\bibitem{b18} Y. Elor and H. Averbuch-Elor, ``To SMOTE, or not to SMOTE?'' \textit{arXiv preprint arXiv:2201.08528}, 2022, doi: 10.48550/arXiv.2201.08528.
+\bibitem{b19} F. Pedregosa \textit{et al.}, ``Scikit-learn: Machine learning in Python,'' \textit{J. Mach. Learn. Res.}, vol. 12, pp. 2825--2830, 2011.
+\bibitem{b20} DeveloperGhost, ``Water Potability (\texttt{Watera.csv}),'' Kaggle Dataset, 2024. [Online]. Available: https://www.kaggle.com/datasets/developerghost/water-potability
+\bibitem{b21} G. Lema\^itre, F. Nogueira, and C. K. Aridas, ``Imbalanced-learn: A Python toolbox to tackle the curse of imbalanced datasets in machine learning,'' \textit{J. Mach. Learn. Res.}, vol. 18, no. 17, pp. 1--5, 2017.
+\end{thebibliography}
+
+\end{document}
