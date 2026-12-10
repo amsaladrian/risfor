@@ -38,12 +38,13 @@ Penelitian ini membandingkan kinerja **Histogram-based Gradient Boosting** (`His
 ```text
 risfor/
 ├── 01-Proposal/
-│   ├── Proposal_Penelitian_Water_Potability.md
-│   └── Proposal_Penelitian_Water_Potability.docx
+│   ├── PROPOSAL PENELITIAN.pdf
+│   └── Research_Mind_Map_UTS.png
 ├── 02-Dataset/
 │   ├── water_quality_raw.csv
 │   ├── water_quality_clean.csv
 │   ├── audit_summary.json
+│   ├── download_dataset.py
 │   └── README.md
 ├── 03-Code/
 │   ├── 01_eda_preprocessing.py
@@ -60,9 +61,9 @@ risfor/
 │   ├── fig3_feature_importance.png
 │   └── fig4_confusion_matrices.png
 ├── 05-Paper-IEEE/
-│   ├── Paper_IEEE_Water_Potability.md
-│   ├── Paper_IEEE_Water_Potability.tex
-│   └── Paper_IEEE_Water_Potability.docx
+│   ├── Klasifikasi Kelayakan Kualitas Air Minum Menggunakan Perbandingan Gradient Boosting dan Multi.pdf
+│   └── Paper_IEEE_Water_Potability.md
+├── Presentasi_Riset_Informatika_Amsal.pptx
 ├── requirements.txt
 └── README.md
 ```
